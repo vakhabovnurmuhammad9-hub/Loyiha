@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SeximCRM — Kirish</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink:#ffffff;
+      --paper: #f5f0e8;
+      --accent: #c8f03c;
+      --accent2: #3c6fff;
+      --muted: #888;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(200,240,60,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,240,60,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .blob {
+      position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.15; z-index: 0;
+    }
+    .blob-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; }
+    .blob-2 { width: 300px; height: 300px; background: var(--accent2); bottom: -80px; right: -80px; }
+
+    .card {
+      position: relative; z-index: 1;
+      background: #161616;
+      border: 1px solid #2a2a2a;
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 420px;
+      box-shadow: 0 0 60px rgba(200,240,60,0.06);
+    }
+    .logo-mark {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 26px;
+      color: var(--accent);
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+    .subtitle { color: #555; font-size: 13px; margin-bottom: 36px; }
+    label { display: block; font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-family: 'Syne', sans-serif; }
+    .input-wrap { position: relative; margin-bottom: 18px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      color: #eee;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+    .err { display: none; color: #ff5555; font-size: 12px; margin-top: -10px; margin-bottom: 12px; }
+    .btn-login {
+      width: 100%;
+      background: var(--accent);
+      color: var(--ink);
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      margin-top: 8px;
+    }
+    .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(200,240,60,0.3); }
+    .btn-login:active { transform: translateY(0); }
+    .hint { color: #333; font-size: 12px; margin-top: 20px; text-align: center; }
+    .hint span { color: #555; }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="card">
+    <div class="logo-mark">SЕXIM CRM</div>
+    <div class="subtitle">Mijozlar boshqaruv tizimi</div>
+
+    <div>
+      <div class="input-wrap">
+        <label>Gmail</label>
+        <input type="text" id="emailInput" placeholder="email@gmail.com" value=""/>
+      </div>
+      <div class="input-wrap">
+        <label>Parol</label>
+        <input type="password" id="passInput" placeholder="••••••••" value=""/>
+      </div>
+      <div class="err" id="errMsg">❌ Gmail yoki parol noto'g'ri!</div>
+      <button class="btn-login" onclick="doLogin()">Kirish →</button>
+    </div>
+    <div class="hint"><span>Demo: Fazliddin@gmail.com / 12345678</span></div>
+  </div>
+
+  <script>
+    function doLogin() {
+      const email = document.getElementById('emailInput').value.trim();
+      const pass = document.getElementById('passInput').value.trim();
+      const err = document.getElementById('errMsg');
+      if (email === 'Fazliddin@gmail.com' && pass === '12345678') {
+        localStorage.setItem('crm_auth', '1');
+        window.location.href = 'dashboard.html';
+      } else {
+        err.style.display = 'block';
+        setTimeout(() => err.style.display = 'none', 3000);
+      }
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  </script>
+<label title="Fon rangini o'zgartirish" style="position:fixed;bottom:24px;right:24px;z-index:9999;width:44px;height:44px;border-radius:50%;overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.35);border:3px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;background:var(--surface);transition:transform .15s;" onmouseenter="this.style.transform='scale(1.12)'" onmouseleave="this.style.transform='scale(1)'">
+  🎨
+  <input type="color" id="bg-color-btn" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;inset:0;" title="Fon rangi"/>
+</label>
+
+<script>
+// ============ THEME COLOR PICKER ============
+(function() {
+  var STORAGE_KEY = 'crm_bg_color';
+  var DEFAULT_BG  = '#ffffff';
+
+  function applyBg(color) {
+    var r = document.documentElement;
+    // Calculate slightly lighter/darker variants for surfaces
+    r.style.setProperty('--ink',     color);
+    // surface = a bit darker/lighter depending on brightness
+    var hex = color.replace('#','');
+    var R=parseInt(hex.substr(0,2),16), G=parseInt(hex.substr(2,2),16), B=parseInt(hex.substr(4,2),16);
+    var brightness = (R*299+G*587+B*114)/1000;
+    function blend(base, shift) {
+      var nr=Math.min(255,Math.max(0,R+shift)), ng=Math.min(255,Math.max(0,G+shift)), nb=Math.min(255,Math.max(0,B+shift));
+      return '#'+[nr,ng,nb].map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+    }
+    if(brightness > 180) {
+      // Light bg — darken surfaces, dark text
+      r.style.setProperty('--surface',  blend(color,-15));
+      r.style.setProperty('--surface2', blend(color,-25));
+      r.style.setProperty('--border',   blend(color,-40));
+      r.style.setProperty('--text',     '#111111');
+      r.style.setProperty('--muted',    '#666666');
+    } else {
+      // Dark bg — lighten surfaces, light text
+      r.style.setProperty('--surface',  blend(color,+12));
+      r.style.setProperty('--surface2', blend(color,+22));
+      r.style.setProperty('--border',   blend(color,+50));
+      r.style.setProperty('--text',     '#e8e8e8');
+      r.style.setProperty('--muted',    '#888888');
+    }
+  }
+
+  function init() {
+    var saved = localStorage.getItem(STORAGE_KEY) || DEFAULT_BG;
+    applyBg(saved);
+    var btn = document.getElementById('bg-color-btn');
+    if(!btn) return;
+    btn.value = saved;
+    btn.addEventListener('input', function() {
+      applyBg(this.value);
+      localStorage.setItem(STORAGE_KEY, this.value);
+    });
+  }
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

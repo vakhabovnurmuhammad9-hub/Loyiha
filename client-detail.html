@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SeximCRM — Mijoz jadvali</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="data.js"></script>
+  <style>
+    :root { --ink:#ffffff;--surface:#f0f0f0;--surface2:#e4e4e4;--border:#cccccc;--accent:#c8f03c;--accent2:#3c6fff;--text:#111111;--muted:#666666;--danger:#ff5252; }
+    *{box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--text);margin:0;min-height:100vh;}
+
+    .topbar{display:flex;align-items:center;gap:16px;padding:16px 36px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+    .back-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:8px 14px;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;transition:border-color .15s;white-space:nowrap;}
+    .back-btn:hover{border-color:var(--accent);color:var(--accent);}
+    .topbar-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;}
+    .topbar-meta{font-size:13px;color:var(--muted);}
+    .total-badge{margin-left:auto;background:rgba(200,240,60,0.1);color:var(--accent);border-radius:10px;padding:8px 18px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;white-space:nowrap;}
+
+    .table-wrap{padding:28px 36px;overflow-x:auto;}
+    .client-table{width:100%;border-collapse:collapse;min-width:1000px;}
+    .client-table thead tr{background:var(--surface);}
+    .client-table th{padding:13px 12px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'Syne',sans-serif;border-bottom:2px solid var(--border);white-space:nowrap;border-right:1px solid var(--border);}
+    .client-table th:last-child{border-right:none;}
+    .client-table td{padding:0;border-bottom:1px solid var(--border);border-right:1px solid var(--border);vertical-align:middle;}
+    .client-table td:last-child{border-right:none;}
+    .client-table tr:hover td{background:rgba(255,255,255,0.012);}
+
+    .row-num{padding:10px 12px;color:var(--muted);font-family:'Syne',sans-serif;font-weight:600;font-size:12px;user-select:none;}
+
+    /* Editable cells */
+    .cell-inp{width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;padding:10px 12px;display:block;min-width:90px;}
+    .cell-inp:focus{background:rgba(200,240,60,0.05);}
+    .cell-inp::placeholder{color:#333;}
+
+    /* Podokolnik m² */
+    .podo-inp{width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;padding:10px 12px;display:block;min-width:80px;}
+    .podo-inp:focus{background:rgba(200,240,60,0.05);}
+    .podo-inp::placeholder{color:#2a2a2a;}
+
+    /* 2 talik — auto price display */
+    .w2-price{font-size:11px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:600;padding:2px 6px;background:rgba(200,240,60,0.08);border-radius:4px;margin-top:1px;display:inline-block;}
+
+    /* Autocomplete */
+    .ac-wrap{position:relative;}
+    .ac-list{position:absolute;top:100%;left:0;z-index:500;background:var(--surface);border:1px solid #2d2d2d;border-radius:10px;min-width:200px;max-height:240px;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.6);display:none;flex-direction:column;padding:6px 0;}
+    .ac-list.open{display:flex;}
+    .ac-item{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;cursor:pointer;font-size:13px;gap:8px;}
+    .ac-item:hover{background:rgba(255,255,255,.05);}
+    .ac-item .ac-price{font-size:11px;color:var(--muted);white-space:nowrap;}
+    .ac-item .ac-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid #444;}
+
+    /* Itog (readonly) */
+    .itog-val{padding:10px 12px;text-align:right;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;white-space:nowrap;}
+    .itog-val.has{color:var(--accent);}
+    .itog-val.empty{color:#2a2a2a;}
+
+    tfoot tr td{background:rgba(200,240,60,0.04);font-family:'Syne',sans-serif;font-weight:700;padding:14px 12px;border-top:2px solid var(--border);}
+  </style>
+</head>
+<body>
+  <script>if(!localStorage.getItem('crm_auth'))window.location.href='index.html';</script>
+
+  <div class="topbar">
+    <button class="back-btn" onclick="history.back()">← Orqaga</button>
+    <div>
+      <div class="topbar-name" id="tb-name">Mijoz</div>
+      <div class="topbar-meta" id="tb-meta"></div>
+    </div>
+    <div class="total-badge" id="tb-total">Jami: $0</div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="client-table">
+      <thead>
+        <tr>
+          <th style="width:42px;">№</th>
+          <th>Profil</th>
+          <th>Konst.</th>
+          <th>Rangi</th>
+          <th style="min-width:160px;">2 Talik Oyna</th>
+          <th style="width:120px;" id="th-podo">Podokolnik m²</th>
+          <th>DV Mexanizm</th>
+          <th style="text-align:right;width:130px;">Itog</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="7" style="text-align:right;color:var(--muted);font-size:13px;">Jami summa:</td>
+          <td style="text-align:right;color:var(--accent);font-size:15px;" id="foot-total">$0</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <script>
+    const params   = new URLSearchParams(location.search);
+    const clientId = parseInt(params.get('id'));
+
+    // Autocomplete fields (nom yozib tanlanadigan)
+    const AC_FIELDS = [
+      { key:'profile',    cat:'profiles'   },
+      { key:'konst',      cat:'consts'     },
+      { key:'color',      cat:'colors'     },
+      { key:'window2',    cat:'dvMexanizm' },  // 2 talik oyna
+      { key:'dvMexanizm', cat:'dvMexanizm' },
+    ];
+
+    function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+    function render() {
+      const d = getData();
+      const client = d.clients.find(c=>c.id===clientId);
+      if(!client) return;
+
+      document.getElementById('tb-name').textContent = client.name;
+      document.getElementById('tb-meta').textContent = [client.phone, client.address].filter(Boolean).join(' · ');
+
+      const tbody = document.getElementById('tbody');
+      tbody.innerHTML = '';
+      let grand = 0;
+
+      // Podokolnik narxi (1 m²) — sarlavhada ko'rsatish
+      const podoPrice = (d.podokolnik && d.podokolnik.length > 0) ? (d.podokolnik[0].price || 0) : 0;
+      const thPodo = document.getElementById('th-podo');
+      if (thPodo) {
+        thPodo.innerHTML = podoPrice > 0
+          ? `Podokolnik m²<br><span style="color:var(--accent);font-size:10px;font-weight:600;">${formatPrice(podoPrice)}/m²</span>`
+          : 'Podokolnik m²';
+      }
+
+      client.rows.forEach(row=>{
+        grand += (row.itog||0);
+        const tr = document.createElement('tr');
+        let cells = `<td class="row-num">${row.rowIndex}</td>`;
+
+        // Profil, Konst, Rangi, window2 — autocomplete (dvMexanizm keyin, podokolnik orasida)
+        ['profile','konst','color','window2'].forEach(key => {
+          const cat = key==='profile'?'profiles': key==='konst'?'consts': key==='color'?'colors':'dvMexanizm';
+          const rawVal = row[key]||'';
+          const catItems = (d[cat]||[]);
+          const foundItem = catItems.find(x=>x.id===rawVal)||catItems.find(x=>x.name&&x.name.toLowerCase()===rawVal.toLowerCase());
+          const val = foundItem ? foundItem.name : rawVal;
+
+          // 2 talik oyna: narxni ko'rsatamiz
+          let extraHtml = '';
+          if(key==='window2' && foundItem && foundItem.price>0){
+            extraHtml = `<div class="w2-price">${formatPrice(foundItem.price)}</div>`;
+          }
+
+          cells += `<td>
+            <div class="ac-wrap" id="wrap-${row.rowIndex}-${key}">
+              <input class="cell-inp" type="text"
+                value="${escHtml(val)}" placeholder=""
+                data-row="${row.rowIndex}" data-field="${key}" data-cat="${cat}"
+                autocomplete="off"
+                oninput="onCellInput(this)"
+                onblur="onCellBlur(this)"
+                onkeydown="onCellKeydown(event,this)"
+                onfocus="onCellFocus(this)"/>
+              ${extraHtml ? `<div style="padding:0 12px 4px;">${extraHtml}</div>` : ''}
+              <div class="ac-list" id="ac-${row.rowIndex}-${key}"></div>
+            </div>
+          </td>`;
+        });
+
+        // Podokolnik m² — raqam kiritish
+        const m2Val = row.podokolnikM2 || '';
+        cells += `<td>
+          <input class="podo-inp" type="number" step="0.01"
+            value="${escHtml(m2Val)}" placeholder="m²"
+            data-row="${row.rowIndex}"
+            onblur="savePodoM2(this)"
+            onkeydown="if(event.key==='Enter')this.blur()"/>
+        </td>`;
+
+        // DV Mexanizm — podokolnikdan KEYIN (thead tartibiga mos)
+        {
+          const dvKey = 'dvMexanizm';
+          const dvCat = 'dvMexanizm';
+          const dvRaw = row[dvKey] || '';
+          const dvItems = (d[dvCat] || []);
+          const dvFound = dvItems.find(x=>x.id===dvRaw) || dvItems.find(x=>x.name&&x.name.toLowerCase()===dvRaw.toLowerCase());
+          const dvVal = dvFound ? dvFound.name : dvRaw;
+          cells += `<td>
+            <div class="ac-wrap" id="wrap-${row.rowIndex}-dvMexanizm">
+              <input class="cell-inp" type="text"
+                value="${escHtml(dvVal)}" placeholder=""
+                data-row="${row.rowIndex}" data-field="dvMexanizm" data-cat="dvMexanizm"
+                autocomplete="off"
+                oninput="onCellInput(this)"
+                onblur="onCellBlur(this)"
+                onkeydown="onCellKeydown(event,this)"
+                onfocus="onCellFocus(this)"/>
+              <div class="ac-list" id="ac-${row.rowIndex}-dvMexanizm"></div>
+            </div>
+          </td>`;
+        }
+
+        // Itog
+        const itogStr = row.itog>0 ? formatPrice(row.itog) : '';
+        cells += `<td class="itog-val ${row.itog>0?'has':'empty'}">${itogStr||'—'}</td>`;
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('foot-total').textContent = formatPrice(grand);
+      document.getElementById('tb-total').textContent   = 'Jami: '+formatPrice(grand);
+    }
+
+    /* ---- Podokolnik m² ---- */
+    function savePodoM2(inp) {
+      const rowIndex = parseInt(inp.dataset.row);
+      const m2 = inp.value.trim();
+      updateClientRow(clientId, rowIndex, 'podokolnikM2', m2);
+      render();
+    }
+
+
+
+    /* ---- Autocomplete ---- */
+    function onCellFocus(inp){showAc(inp,inp.value);}
+    function onCellInput(inp){showAc(inp,inp.value);}
+
+    function showAc(inp,query){
+      const cat   = inp.dataset.cat;
+      const rIdx  = parseInt(inp.dataset.row);
+      const field = inp.dataset.field;
+      const d     = getData();
+      const items = (d[cat]||[]).filter(it=>{
+        if(!query.trim()) return true;
+        return it.name&&it.name.toLowerCase().includes(query.toLowerCase());
+      });
+      const listEl = document.getElementById('ac-'+rIdx+'-'+field);
+      if(!listEl) return;
+      listEl.innerHTML='';
+      if(!items.length){listEl.classList.remove('open');return;}
+      items.forEach(item=>{
+        const el=document.createElement('div');
+        el.className='ac-item';
+        const isColor=cat==='colors';
+        let inner='';
+        if(isColor) inner+=`<span class="ac-dot" style="background:${item.hex||'#888'};"></span>`;
+        inner+=`<span style="flex:1;">${item.name}</span>`;
+        inner+=`<span class="ac-price">${formatPrice(item.price)}</span>`;
+        el.innerHTML=inner;
+        el.onmousedown=(e)=>{
+          e.preventDefault();
+          inp.value=item.name;
+          saveCell(inp);
+          listEl.classList.remove('open');
+        };
+        listEl.appendChild(el);
+      });
+      listEl.classList.add('open');
+    }
+
+    function onCellBlur(inp){
+      setTimeout(()=>{
+        const rIdx=inp.dataset.row;
+        const field=inp.dataset.field;
+        const listEl=document.getElementById('ac-'+rIdx+'-'+field);
+        if(listEl)listEl.classList.remove('open');
+        saveCell(inp);
+      },150);
+    }
+
+    function onCellKeydown(e,inp){
+      if(e.key==='Enter'){inp.blur();}
+      if(e.key==='Escape'){
+        const listEl=document.getElementById('ac-'+inp.dataset.row+'-'+inp.dataset.field);
+        if(listEl)listEl.classList.remove('open');
+      }
+    }
+
+    function saveCell(inp){
+      const rowIndex=parseInt(inp.dataset.row);
+      const field=inp.dataset.field;
+      const val=inp.value.trim();
+      const d=getData();
+      const cat=inp.dataset.cat;
+      const item=(d[cat]||[]).find(x=>x.name&&x.name.toLowerCase()===val.toLowerCase());
+      const save=item?item.id:val;
+      updateClientRow(clientId,rowIndex,field,save);
+      render();
+    }
+
+    document.addEventListener('click',e=>{
+      if(!e.target.closest('.ac-wrap'))
+        document.querySelectorAll('.ac-list.open').forEach(el=>el.classList.remove('open'));
+    });
+
+    render();
+  </script>
+<label title="Fon rangini o'zgartirish" style="position:fixed;bottom:24px;right:24px;z-index:9999;width:44px;height:44px;border-radius:50%;overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.35);border:3px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;background:var(--surface);transition:transform .15s;" onmouseenter="this.style.transform='scale(1.12)'" onmouseleave="this.style.transform='scale(1)'">
+  🎨
+  <input type="color" id="bg-color-btn" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;inset:0;" title="Fon rangi"/>
+</label>
+
+<script>
+// ============ THEME COLOR PICKER ============
+(function() {
+  var STORAGE_KEY = 'crm_bg_color';
+  var DEFAULT_BG  = '#ffffff';
+
+  function applyBg(color) {
+    var r = document.documentElement;
+    // Calculate slightly lighter/darker variants for surfaces
+    r.style.setProperty('--ink',     color);
+    // surface = a bit darker/lighter depending on brightness
+    var hex = color.replace('#','');
+    var R=parseInt(hex.substr(0,2),16), G=parseInt(hex.substr(2,2),16), B=parseInt(hex.substr(4,2),16);
+    var brightness = (R*299+G*587+B*114)/1000;
+    function blend(base, shift) {
+      var nr=Math.min(255,Math.max(0,R+shift)), ng=Math.min(255,Math.max(0,G+shift)), nb=Math.min(255,Math.max(0,B+shift));
+      return '#'+[nr,ng,nb].map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+    }
+    if(brightness > 180) {
+      // Light bg — darken surfaces, dark text
+      r.style.setProperty('--surface',  blend(color,-15));
+      r.style.setProperty('--surface2', blend(color,-25));
+      r.style.setProperty('--border',   blend(color,-40));
+      r.style.setProperty('--text',     '#111111');
+      r.style.setProperty('--muted',    '#666666');
+    } else {
+      // Dark bg — lighten surfaces, light text
+      r.style.setProperty('--surface',  blend(color,+12));
+      r.style.setProperty('--surface2', blend(color,+22));
+      r.style.setProperty('--border',   blend(color,+50));
+      r.style.setProperty('--text',     '#e8e8e8');
+      r.style.setProperty('--muted',    '#888888');
+    }
+  }
+
+  function init() {
+    var saved = localStorage.getItem(STORAGE_KEY) || DEFAULT_BG;
+    applyBg(saved);
+    var btn = document.getElementById('bg-color-btn');
+    if(!btn) return;
+    btn.value = saved;
+    btn.addEventListener('input', function() {
+      applyBg(this.value);
+      localStorage.setItem(STORAGE_KEY, this.value);
+    });
+  }
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>

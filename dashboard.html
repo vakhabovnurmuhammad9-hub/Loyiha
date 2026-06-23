@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SeximCRM — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="data.js"></script>
+  <style>
+    :root {
+      --ink:#ffffff; --surface:#f0f0f0; --surface2:#e4e4e4;
+      --border:#cccccc333; --accent: #c8f03c; --accent2: #3c6fff;
+      --text:#111111; --muted:#666666; --danger: #ff5252;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--ink); color: var(--text); margin: 0; min-height: 100vh; display: flex; }
+
+    /* SIDEBAR */
+    #sidebar { width: 240px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; }
+    .sidebar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: var(--accent); padding: 28px 24px 20px; letter-spacing: -0.5px; border-bottom: 1px solid var(--border); }
+    .sidebar-logo span { color: var(--muted); font-weight: 400; font-size: 12px; display: block; margin-top: 2px; }
+    nav { padding: 16px 0; flex: 1; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 24px; cursor: pointer; font-size: 14px; color: var(--muted); border-left: 3px solid transparent; transition: all 0.15s; font-family: 'Syne', sans-serif; font-weight: 600; user-select: none; }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(200,240,60,0.05); }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .sidebar-bottom { padding: 20px 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .sidebar-bottom .user { color: var(--text); font-weight: 500; font-size: 13px; margin-bottom: 4px; }
+    .logout-btn { font-size: 12px; color: var(--danger); cursor: pointer; background: none; border: none; padding: 0; font-family: 'DM Sans', sans-serif; }
+    .logout-btn:hover { text-decoration: underline; }
+
+    /* MAIN */
+    #main { margin-left: 240px; flex: 1; min-height: 100vh; }
+    .page { display: none; padding: 36px 40px; min-height: 100vh; }
+    .page.active { display: block; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+    .page-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; color: var(--text); }
+
+    /* DASHBOARD */
+    .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 40px; }
+    .stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px; }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; font-family: 'Syne', sans-serif; }
+    .stat-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 36px; color: var(--accent); }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* BUTTONS */
+    .btn-primary { background: var(--accent); color: var(--ink); border: none; border-radius: 10px; padding: 12px 22px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; letter-spacing: 0.3px; transition: transform 0.15s, box-shadow 0.15s; white-space: nowrap; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,240,60,0.25); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 12px; cursor: pointer; transition: border-color 0.15s; }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* CLIENT GRID */
+    .clients-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .client-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; min-height: 200px; cursor: pointer; position: relative; overflow: hidden; transition: border-color 0.2s, transform 0.15s; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+    .client-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+    .client-num  { font-size: 11px; color: var(--muted); font-family: 'Syne', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+    .client-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: var(--text); margin-top: 8px; }
+    .client-phone { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .client-addr  { font-size: 12px; color: #444; margin-top: 2px; }
+    .client-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .client-total  { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--accent); }
+    .client-arrow  { color: var(--muted); font-size: 18px; }
+    .del-client-btn { background: none; border: none; cursor: pointer; font-size: 15px; opacity: 0.4; transition: opacity 0.15s; padding: 2px 4px; line-height: 1; }
+    .del-client-btn:hover { opacity: 1; }
+    .eye-btn { background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 14px; padding: 3px 7px; opacity: 0.7; transition: all 0.15s; color: var(--text); }
+    .eye-btn:hover { opacity: 1; border-color: var(--accent); }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 200; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-box { background: #1a1a1a; border: 1px solid var(--border); border-radius: 18px; padding: 36px; width: 460px; max-width: 95vw; }
+    .modal-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-family: 'Syne', sans-serif; }
+    .form-input { width: 100%; background: var(--ink); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 12px 14px; font-size: 14px; outline: none; font-family: 'DM Sans', sans-serif; transition: border-color 0.2s; }
+    .form-input:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-cancel { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 12px 22px; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; flex: 1; }
+
+    /* CLIENT INFO MODAL */
+    .ci-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #1e1e1e; font-size: 14px; }
+    .ci-row:last-child { border-bottom: none; }
+    .ci-label { color: var(--muted); font-size: 12px; font-family: 'Syne', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+    .ci-val { color: var(--text); font-size: 14px; }
+    .ci-select { background: var(--ink); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; cursor: pointer; }
+    .ci-select:focus { border-color: var(--accent); }
+    .ci-tg-inp { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-size: 13px; outline: none; padding: 2px 4px; font-family: 'DM Sans', sans-serif; width: 180px; }
+    .ci-tg-inp:focus { border-bottom-color: var(--accent); }
+
+    /* MALUMOTLAR */
+    .mal-section { margin-bottom: 44px; }
+    .mal-section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: var(--accent); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+    .mal-table { width: 100%; border-collapse: collapse; }
+    .mal-table thead tr { background: var(--surface); }
+    .mal-table th { padding: 11px 14px; text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: 'Syne', sans-serif; border-bottom: 2px solid var(--border); white-space: nowrap; border-right: 1px solid var(--border); }
+    .mal-table th:last-child { border-right: none; }
+    .mal-table td { padding: 0; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: middle; }
+    .mal-table td:last-child { border-right: none; }
+    .mal-table tr:hover td { background: rgba(255,255,255,0.015); }
+    .mal-table tr.saved-row td { background: rgba(200,240,60,0.03); }
+    .cell-input { width: 100%; background: transparent; border: none; outline: none; color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif; padding: 11px 14px; display: block; }
+    .cell-input:focus { background: rgba(200,240,60,0.05); }
+    .cell-num { padding: 11px 14px; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; user-select: none; }
+    .del-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 14px; opacity: 0.5; padding: 11px 14px; }
+    .del-btn:hover { opacity: 1; }
+    .color-swatch-box { display: flex; align-items: center; gap: 8px; padding: 6px 14px; }
+    .color-swatch-box input[type="color"] { width: 28px; height: 28px; border: none; background: none; cursor: pointer; padding: 0; border-radius: 50%; }
+    .color-name-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif; }
+    .color-name-input:focus { background: rgba(200,240,60,0.05); border-radius: 4px; }
+
+    /* SOZLAMALAR */
+    .settings-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 480px; margin-bottom: 24px; }
+    .settings-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 16px; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #1e1e1e; font-size: 14px; }
+    .settings-row:last-child { border-bottom: none; }
+
+    /* Podokolnik narx hint */
+    .podo-hint { font-size: 11px; color: var(--muted); padding: 6px 14px 6px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <script>if (!localStorage.getItem('crm_auth')) window.location.href = 'index.html';</script>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      SЕXIM CRM
+      <span>Boshqaruv paneli</span>
+    </div>
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('clients')" id="nav-clients">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Mijozlar
+      </div>
+      <div class="nav-item" onclick="showPage('malumotlar')" id="nav-malumotlar">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Ma'lumotlar
+      </div>
+      <div class="nav-item" onclick="showPage('sozlamalar')" id="nav-sozlamalar">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Sozlamalar
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user">Fazliddin</div>
+      <div style="color:var(--muted);font-size:11px;margin-bottom:8px;">Fazliddin@gmail.com</div>
+      <button class="logout-btn" onclick="logout()">← Chiqish</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <div style="font-size:13px;color:var(--muted);" id="dash-date"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jami mijozlar</div>
+          <div class="stat-val" id="stat-clients">0</div>
+          <div class="stat-sub">Ro'yxatdagi mijozlar soni</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Zakazlar</div>
+          <div class="stat-val" id="stat-orders">0</div>
+          <div class="stat-sub">Jami to'ldirilgan qatorlar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Daromad</div>
+          <div class="stat-val" id="stat-income" style="font-size:22px;">0</div>
+          <div class="stat-sub">Jami hisoblangan summa</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:16px;color:var(--muted);">Oxirgi mijozlar</div>
+        <div id="dash-recent" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;"></div>
+      </div>
+    </div>
+
+    <!-- MIJOZLAR -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div class="page-title">Mijozlar</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="position:relative;">
+            <input id="client-search" type="text" placeholder="🔍  Ism yoki telefon..."
+              oninput="renderClients()"
+              style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+                     color:var(--text);padding:11px 16px 11px 16px;font-size:14px;outline:none;
+                     font-family:'DM Sans',sans-serif;width:240px;transition:border-color .2s;"
+              onfocus="this.style.borderColor='var(--accent)'"
+              onblur="this.style.borderColor='var(--border)'"/>
+            <button id="search-clear" onclick="clearSearch()"
+              style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);
+                     background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;">✕</button>
+          </div>
+          <button class="btn-primary" onclick="openAddClientModal()">+ Mijoz qo'shish</button>
+        </div>
+      </div>
+      <div id="search-result-info" style="font-size:13px;color:var(--muted);margin-bottom:16px;display:none;"></div>
+      <div class="clients-grid" id="clients-grid"></div>
+    </div>
+
+    <!-- MA'LUMOTLAR -->
+    <div class="page" id="page-malumotlar">
+      <div class="page-header">
+        <div class="page-title">Ma'lumotlar</div>
+      </div>
+
+      <!-- PROFIL -->
+      <div class="mal-section">
+        <div class="mal-section-title">Profil <button class="btn-ghost" onclick="addMalRow('profiles')">+ Qator qo'shish</button></div>
+        <table class="mal-table" id="tbl-profiles">
+          <thead><tr><th style="width:42px;">№</th><th>Profil nomi</th><th style="width:160px;">Narxi ($)</th><th style="width:44px;"></th></tr></thead>
+          <tbody id="tbody-profiles"></tbody>
+        </table>
+      </div>
+
+      <!-- KONST -->
+      <div class="mal-section">
+        <div class="mal-section-title">Konst <button class="btn-ghost" onclick="addMalRow('consts')">+ Qator qo'shish</button></div>
+        <table class="mal-table" id="tbl-consts">
+          <thead><tr><th style="width:42px;">№</th><th>Konst nomi</th><th style="width:160px;">Narxi ($)</th><th style="width:44px;"></th></tr></thead>
+          <tbody id="tbody-consts"></tbody>
+        </table>
+      </div>
+
+      <!-- RANGI -->
+      <div class="mal-section">
+        <div class="mal-section-title">Rangi <button class="btn-ghost" onclick="addMalRow('colors')">+ Qator qo'shish</button></div>
+        <table class="mal-table" id="tbl-colors">
+          <thead><tr><th style="width:42px;">№</th><th>Rangi</th><th style="width:130px;">Narxi</th><th style="width:150px;">Oyna rangi narhi</th><th style="width:150px;">Eshik rangi narhi</th><th style="width:44px;"></th></tr></thead>
+          <tbody id="tbody-colors"></tbody>
+        </table>
+      </div>
+
+      <!-- PODOKOLNIK — faqat 1 narx -->
+      <div class="mal-section">
+        <div class="mal-section-title">Podokolnik <span style="color:var(--muted);font-size:12px;font-weight:400;">(1 m² narxi kiritiladi)</span></div>
+        <table class="mal-table" id="tbl-podokolnik">
+          <thead><tr><th style="width:42px;">№</th><th>Tavsif</th><th style="width:200px;">1 m² narxi ($)</th><th style="width:44px;"></th></tr></thead>
+          <tbody id="tbody-podokolnik"></tbody>
+        </table>
+        <div class="podo-hint">💡 Mijoz jadvalida podokolnik ustuniga m² yozilganda narx avtomatik hisoblanadi</div>
+      </div>
+
+      <!-- 2 TALIK OCHILADIGAN OYNA -->
+      <div class="mal-section">
+        <div class="mal-section-title">2 Talik Ochiladigan Oyna <button class="btn-ghost" onclick="addMalRow('dvMexanizm')">+ Qator qo'shish</button></div>
+        <table class="mal-table" id="tbl-dvMexanizm">
+          <thead><tr><th style="width:42px;">№</th><th>2 talik oyna nomi</th><th style="width:180px;">Narxi ($)</th><th style="width:44px;"></th></tr></thead>
+          <tbody id="tbody-dvMexanizm"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SOZLAMALAR -->
+    <div class="page" id="page-sozlamalar">
+      <div class="page-header"><div class="page-title">Sozlamalar</div></div>
+      <div class="settings-card">
+        <div class="settings-title">Hisob ma'lumotlari</div>
+        <div class="settings-row"><span>Foydalanuvchi</span><span style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:600;">Fazliddin</span></div>
+        <div class="settings-row"><span>Email</span><span style="color:var(--muted);">Fazliddin@gmail.com</span></div>
+        <div class="settings-row"><span>Versiya</span><span style="color:var(--muted);">SeximCRM v2.0</span></div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-title">Ma'lumotlar</div>
+        <div class="settings-row">
+          <span>Barcha ma'lumotlarni tozalash</span>
+          <button class="btn-ghost" onclick="clearAllData()" style="border-color:var(--danger);color:var(--danger);">Tozalash</button>
+        </div>
+        <div class="settings-row"><span>Statistika</span><span id="settings-stat" style="color:var(--muted);font-size:12px;"></span></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ADD CLIENT MODAL -->
+  <div class="modal-overlay" id="modal-add-client" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-title">Yangi mijoz qo'shish</div>
+      <div class="form-group">
+        <label class="form-label">Ism familya</label>
+        <input class="form-input" id="inp-name" type="text" placeholder="Mijoz ismi..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Telefon raqami</label>
+        <input class="form-input" id="inp-phone" type="text" placeholder="+998 90 123 45 67"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Manzil</label>
+        <input class="form-input" id="inp-addr" type="text" placeholder="Shahar, ko'cha, uy..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Telegram</label>
+        <input class="form-input" id="inp-telegram" type="text" placeholder="@username yoki raqam"/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('modal-add-client')">Bekor</button>
+        <button class="btn-primary" style="flex:2;" onclick="submitAddClient()">Saqlash →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIJOZ INFO MODAL (👁) -->
+  <div class="modal-overlay" id="modal-client-info" style="display:none;">
+    <div class="modal-box" style="width:500px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div class="modal-title" id="ci-name" style="margin:0;">Mijoz</div>
+        <button class="btn-cancel" style="flex:0;padding:8px 16px;" onclick="closeModal('modal-client-info')">✕</button>
+      </div>
+
+      <div class="ci-row">
+        <span class="ci-label">📞 Telefon</span>
+        <span class="ci-val" id="ci-phone">—</span>
+      </div>
+      <div class="ci-row">
+        <span class="ci-label">📍 Manzil</span>
+        <span class="ci-val" id="ci-address">—</span>
+      </div>
+      <div class="ci-row">
+        <span class="ci-label">✈️ Telegram</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="ci-val" id="ci-telegram">—</span>
+          <input class="ci-tg-inp" id="ci-telegram-inp" type="text" placeholder="Tahrirlash..."/>
+        </div>
+      </div>
+      <div class="ci-row">
+        <span class="ci-label">📋 Zakaz holati</span>
+        <select class="ci-select" id="ci-zakaz-olindi">
+          <option value="olinmadi">✗ Zakaz olinmadi</option>
+          <option value="olindi">✓ Zakaz olindi</option>
+        </select>
+      </div>
+      <div class="ci-row">
+        <span class="ci-label">⚙️ Ishlab chiqarish</span>
+        <select class="ci-select" id="ci-zakaz-holati">
+          <option value="kutilmoqda">⏳ Kutilmoqda</option>
+          <option value="qilinvotdi">⚙ Qilinvotdi</option>
+          <option value="tayyor">✓ Tayyor</option>
+        </select>
+      </div>
+      <div class="ci-row" style="border-bottom:none;">
+        <span class="ci-label">💰 Jami summa</span>
+        <span class="ci-val" id="ci-total" style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">—</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+<label title="Fon rangini o'zgartirish" style="position:fixed;bottom:24px;right:24px;z-index:9999;width:44px;height:44px;border-radius:50%;overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.35);border:3px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;background:var(--surface);transition:transform .15s;" onmouseenter="this.style.transform='scale(1.12)'" onmouseleave="this.style.transform='scale(1)'">
+  🎨
+  <input type="color" id="bg-color-btn" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;inset:0;" title="Fon rangi"/>
+</label>
+
+<script>
+// ============ THEME COLOR PICKER ============
+(function() {
+  var STORAGE_KEY = 'crm_bg_color';
+  var DEFAULT_BG  = '#ffffff';
+
+  function applyBg(color) {
+    var r = document.documentElement;
+    // Calculate slightly lighter/darker variants for surfaces
+    r.style.setProperty('--ink',     color);
+    // surface = a bit darker/lighter depending on brightness
+    var hex = color.replace('#','');
+    var R=parseInt(hex.substr(0,2),16), G=parseInt(hex.substr(2,2),16), B=parseInt(hex.substr(4,2),16);
+    var brightness = (R*299+G*587+B*114)/1000;
+    function blend(base, shift) {
+      var nr=Math.min(255,Math.max(0,R+shift)), ng=Math.min(255,Math.max(0,G+shift)), nb=Math.min(255,Math.max(0,B+shift));
+      return '#'+[nr,ng,nb].map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+    }
+    if(brightness > 180) {
+      // Light bg — darken surfaces, dark text
+      r.style.setProperty('--surface',  blend(color,-15));
+      r.style.setProperty('--surface2', blend(color,-25));
+      r.style.setProperty('--border',   blend(color,-40));
+      r.style.setProperty('--text',     '#111111');
+      r.style.setProperty('--muted',    '#666666');
+    } else {
+      // Dark bg — lighten surfaces, light text
+      r.style.setProperty('--surface',  blend(color,+12));
+      r.style.setProperty('--surface2', blend(color,+22));
+      r.style.setProperty('--border',   blend(color,+50));
+      r.style.setProperty('--text',     '#e8e8e8');
+      r.style.setProperty('--muted',    '#888888');
+    }
+  }
+
+  function init() {
+    var saved = localStorage.getItem(STORAGE_KEY) || DEFAULT_BG;
+    applyBg(saved);
+    var btn = document.getElementById('bg-color-btn');
+    if(!btn) return;
+    btn.value = saved;
+    btn.addEventListener('input', function() {
+      applyBg(this.value);
+      localStorage.setItem(STORAGE_KEY, this.value);
+    });
+  }
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</body>
+</html>
